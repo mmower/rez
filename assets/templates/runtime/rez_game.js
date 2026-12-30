@@ -334,7 +334,7 @@ class RezGame extends RezBasicObject {
    * object's own attributes and so may not be found.
    * @example
    * $game.getObjectsWithAttr("behaviours").forEach((id) => {
-   *   $(id).behaviours.executeBehaviour(wmem);
+   *   $(id).behaviours.executeBehaviour();
    * });
    */
   getObjectsWithAttr(attrName) {

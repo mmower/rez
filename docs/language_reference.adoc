@@ -2251,6 +2251,59 @@ Create your own condition and action behaviors. A behaviour's `execute` function
 }
 ....
 
+==== Failing Trees Don't Undo Changes
+
+When a behaviour changes the game, for example by setting an attribute, the change is made at once and
+stays made, whether or not the rest of the tree succeeds. If a `$sequence` fails at its third child, the
+changes made by its first two children stay. If a behaviour throws an error, the changes made before
+it also stay.
+
+Usually that is what you want. A guard who walks to a door and then finds it locked is still at the door.
+It is a problem when changes made by different behaviours only make sense together:
+
+....
+%% If take_item fails the actor has paid but has nothing to show for it
+behaviours: ^[$sequence [pay_gold cost=10] [take_item]]
+....
+
+Two habits avoid this:
+
+* **Check first, act last.** Put condition behaviours at the front of a sequence so that it fails
+  before anything changes, and put actions at the end.
+* **Put changes that belong together in one behaviour.** A single `buy_item` that both takes the gold and
+  gives the item cannot leave one done without the other.
+
+....
+@behaviour can_afford {
+  options_spec: [:cost]
+  execute: (behaviour) => {
+    return behaviour.owner.gold >= behaviour.intOption("cost");
+  }
+}
+
+@behaviour item_in_stock {
+  options_spec: []
+  execute: (behaviour) => {
+    return $("shop").stock > 0;
+  }
+}
+
+@behaviour buy_item {
+  options_spec: [:cost]
+  execute: (behaviour) => {
+    const shop = $("shop");
+    behaviour.owner.gold -= behaviour.intOption("cost");
+    shop.stock -= 1;
+    return true;
+  }
+}
+
+@actor shopper {
+  gold: 25
+  behaviours: ^[$sequence [can_afford cost=10] [item_in_stock] [buy_item cost=10]]
+}
+....
+
 ==== Complex AI Example
 
 Here's a sophisticated NPC that reacts to the player and environment:
@@ -3053,7 +3106,7 @@ check.dice;         // => [1, 3, 4]
 check.rolls[1];     // => [3, 4]   (the kept dice)
 ....
 
-Transformers are functions `(roll, value) => newValue` and evaluators are `(final, roll) => result`, so you can write your own. The same pattern covers dice-pool systems, e.g. `RezRoll.countSuccesses({successOn: 5, failOn: 1})` or `RezRoll.highest()`. There are two presets: `RezRoll.twoD6({bonus, target, mode})`, where `mode` is `"normal"`, `"advantage"` or `"disadvantage"`, and `RezRoll.blades(pool)`, a Blades in the Dark action roll that gives `"critical"`, `"success"`, `"partial"` or `"failure"`.
+Transformers are functions `(roll, value) => newValue` and evaluators are `(final, roll) => result`, so you can write your own. The same pattern covers dice-pool systems, e.g. `RezRoll.countSuccesses({successOn: 5, failOn: 1})` or `RezRoll.highest()`. There are three presets: `RezRoll.twoD6({bonus, target, mode})`, where `mode` is `"normal"`, `"advantage"` or `"disadvantage"`; `RezRoll.d20({bonus, dc, mode, crits})`, a D&D style check where d20 + bonus must meet the DC, advantage and disadvantage roll 2d20 and keep the higher or lower, and a natural 20 or 1 is `"crit_success"` or `"crit_failure"` whatever the total (pass `crits: false` to turn that off); and `RezRoll.blades(pool)`, a Blades in the Dark action roll that gives `"critical"`, `"success"`, `"partial"` or `"failure"`.
 
 After the roll you can change the dice and then recompute. Any extra dice rolled by transformers (such as explosions) are replayed, so only your edit changes the outcome:
 

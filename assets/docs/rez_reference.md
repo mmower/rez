@@ -549,15 +549,11 @@ Behaviour trees for NPC logic.
   `$either` (p, 2 children) `$random_choice` `$random_each` `$always`
   `$never` `$invert` `$fail` `$succeed`.
 - Reuse subtrees: `@behaviour_template t ^[...]`, then `[&t]` in a tree.
-- Lookahead: `actor.behaviours.lookahead()` runs the tree, then rolls back
-  its changes and returns whether it succeeded. The general form is
-  `$game.lookahead(fn, {rng: "isolated"|"shared"})`. Rolled back:
-  attribute assignments, `modifyAttribute`, tag changes, objects added or
-  removed, and the random number generator's state. `"isolated"` (the
-  default) draws different random numbers; `"shared"` draws the ones the game
-  will draw next. During a lookahead no `on_*_changed`/`on_attr_change`
-  handlers run. Changes made in place (`list.push`) and view/scene/DOM
-  effects are NOT rolled back, so guard them with `if(!$game.inLookahead)`.
+- Changes are immediate and are not undone if the tree later fails (or a
+  behaviour throws): in `[$sequence [pay_gold] [take_item]]` a failing
+  `take_item` leaves the gold paid. Put conditions first and actions last
+  (`[$sequence [can_afford cost=10] [item_in_stock] [buy_item cost=10]]`),
+  and make changes that must happen together in a single behaviour.
 
 ## runtime
 The JavaScript API used in handlers, methods and bindings.

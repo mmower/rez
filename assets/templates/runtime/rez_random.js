@@ -14,7 +14,6 @@
  * dice rolls and so on) and your own scripts. This is what lets the game:
  * - give the same sequence of numbers every run, if `@game` sets `rng_seed`
  * - save the generator's state in save files, so a loaded game makes the same rolls it would have made
- * - roll randomness back after a lookahead (see `RezGame#lookahead`)
  *
  * The original browser function is still available as `RezRandom.nativeRandom`.
  *

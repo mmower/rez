@@ -214,8 +214,9 @@ class RezBehaviour extends RezBasicObject {
    * @function executeBehaviour
    * @memberof RezBehaviour#
    * @returns {boolean} true if the behaviour succeeded, false otherwise
-   * @description Executes this behaviour using the owner's blackboard for context.
-   * @throws {Error} if the execute function returns an invalid result format
+   * @description Runs this behaviour's `execute` function and returns its result. Changes the function makes
+   * to the game are immediate and are not undone if it, or the rest of the tree, then fails or throws.
+   * @throws {Error} if the execute function returns anything other than a boolean, or itself throws
    */
   executeBehaviour() {
     const execute = this.getAttribute("execute");
